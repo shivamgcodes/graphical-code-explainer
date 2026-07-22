@@ -1,0 +1,838 @@
+{
+  "repo": "toyrepo",
+  "generated_at": "2026-07-21T23:57:48+00:00",
+  "nodes": [
+    {
+      "id": "main",
+      "name": "main",
+      "type": "module",
+      "level": 0,
+      "parent": null,
+      "package_color": "main",
+      "description": "",
+      "source_file": "toyrepo/main.py",
+      "source_line_start": 1,
+      "source_line_end": 32,
+      "source_code": "from toyrepo.report.builder import build_report\nfrom toyrepo.shapes.circle import Circle\n\n\ndef run_with_callback(factory, value: float) -> float:\n    \"\"\"HARD CASE: higher-order function.\n\n    `factory` is only known at runtime; static analysis cannot say which\n    function this calls. Watch what the index says about `factory(value)`.\n    \"\"\"\n    return factory(value).area()\n\n\nHANDLERS = {\n    \"circle\": Circle,\n}\n\n\ndef dispatch(kind: str, value: float) -> float:\n    \"\"\"HARD CASE: dict dispatch. The lookup result type may or may not resolve.\"\"\"\n    cls = HANDLERS[kind]\n    return cls(value).area()\n\n\ndef main() -> None:\n    print(build_report(radius=2.0, side=3.0))\n    print(run_with_callback(Circle, 1.5))\n    print(dispatch(\"circle\", 1.0))\n\n\nif __name__ == \"__main__\":\n    main()",
+      "children": [
+        "main.run_with_callback",
+        "main.dispatch",
+        "main.main"
+      ]
+    },
+    {
+      "id": "report",
+      "name": "report",
+      "type": "package",
+      "level": 0,
+      "parent": null,
+      "package_color": "report",
+      "description": "",
+      "source_file": "toyrepo/report/__init__.py",
+      "source_line_start": 1,
+      "source_line_end": 1,
+      "source_code": "",
+      "children": [
+        "report.builder",
+        "report.formatter"
+      ]
+    },
+    {
+      "id": "shapes",
+      "name": "shapes",
+      "type": "package",
+      "level": 0,
+      "parent": null,
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/__init__.py",
+      "source_line_start": 1,
+      "source_line_end": 3,
+      "source_code": "from .base import Shape\nfrom .circle import Circle\nfrom .square import Square",
+      "children": [
+        "shapes.base",
+        "shapes.circle",
+        "shapes.square"
+      ]
+    },
+    {
+      "id": "main.dispatch",
+      "name": "dispatch",
+      "type": "function",
+      "level": 1,
+      "parent": "main",
+      "package_color": "main",
+      "description": "",
+      "source_file": "toyrepo/main.py",
+      "source_line_start": 19,
+      "source_line_end": 22,
+      "source_code": "def dispatch(kind: str, value: float) -> float:\n    \"\"\"HARD CASE: dict dispatch. The lookup result type may or may not resolve.\"\"\"\n    cls = HANDLERS[kind]\n    return cls(value).area()",
+      "signature": "def dispatch( kind: str, value: float ) -> float:",
+      "children": []
+    },
+    {
+      "id": "main.main",
+      "name": "main",
+      "type": "function",
+      "level": 1,
+      "parent": "main",
+      "package_color": "main",
+      "description": "",
+      "source_file": "toyrepo/main.py",
+      "source_line_start": 25,
+      "source_line_end": 28,
+      "source_code": "def main() -> None:\n    print(build_report(radius=2.0, side=3.0))\n    print(run_with_callback(Circle, 1.5))\n    print(dispatch(\"circle\", 1.0))",
+      "signature": "def main() -> None:",
+      "children": []
+    },
+    {
+      "id": "main.run_with_callback",
+      "name": "run_with_callback",
+      "type": "function",
+      "level": 1,
+      "parent": "main",
+      "package_color": "main",
+      "description": "",
+      "source_file": "toyrepo/main.py",
+      "source_line_start": 5,
+      "source_line_end": 11,
+      "source_code": "def run_with_callback(factory, value: float) -> float:\n    \"\"\"HARD CASE: higher-order function.\n\n    `factory` is only known at runtime; static analysis cannot say which\n    function this calls. Watch what the index says about `factory(value)`.\n    \"\"\"\n    return factory(value).area()",
+      "signature": "def run_with_callback( factory, value: float ) -> float:",
+      "children": []
+    },
+    {
+      "id": "report.builder",
+      "name": "builder",
+      "type": "module",
+      "level": 1,
+      "parent": "report",
+      "package_color": "report",
+      "description": "",
+      "source_file": "toyrepo/report/builder.py",
+      "source_line_start": 1,
+      "source_line_end": 12,
+      "source_code": "from toyrepo.shapes.circle import Circle\nfrom toyrepo.shapes.square import Square\n\nfrom .formatter import format_many\n\n\ndef build_report(radius: float, side: float) -> str:\n    \"\"\"EDGE: instantiates (build_report -> Circle, build_report -> Square).\n    EDGE: calls, cross-package (build_report -> format_many).\"\"\"\n    shapes = [Circle(radius), Square(side)]\n    lines = format_many(shapes)\n    return \"\\n\".join(lines)",
+      "children": [
+        "report.builder.build_report"
+      ]
+    },
+    {
+      "id": "report.formatter",
+      "name": "formatter",
+      "type": "module",
+      "level": 1,
+      "parent": "report",
+      "package_color": "report",
+      "description": "",
+      "source_file": "toyrepo/report/formatter.py",
+      "source_line_start": 1,
+      "source_line_end": 15,
+      "source_code": "from toyrepo.shapes.base import Shape\n\n\ndef format_area(shape: Shape) -> str:\n    \"\"\"HARD CASE: dynamic dispatch.\n\n    `shape.area()` statically resolves to Shape.area, but at runtime it is\n    Circle.area or Square.area. Watch what the index says here.\n    \"\"\"\n    return f\"area={shape.area():.2f}\"\n\n\ndef format_many(shapes: list[Shape]) -> list[str]:\n    # direct same-module call: format_many -> format_area\n    return [format_area(s) for s in shapes]",
+      "children": [
+        "report.formatter.format_area",
+        "report.formatter.format_many"
+      ]
+    },
+    {
+      "id": "shapes.base",
+      "name": "base",
+      "type": "module",
+      "level": 1,
+      "parent": "shapes",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/base.py",
+      "source_line_start": 1,
+      "source_line_end": 11,
+      "source_code": "class Shape:\n    \"\"\"Abstract base for all shapes.\"\"\"\n\n    name = \"shape\"\n\n    def area(self) -> float:\n        raise NotImplementedError\n\n    def describe(self) -> str:\n        # direct same-class method call: describe -> area\n        return f\"{self.name} with area {self.area():.2f}\"",
+      "children": [
+        "shapes.base.Shape"
+      ]
+    },
+    {
+      "id": "shapes.circle",
+      "name": "circle",
+      "type": "module",
+      "level": 1,
+      "parent": "shapes",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/circle.py",
+      "source_line_start": 1,
+      "source_line_end": 16,
+      "source_code": "import math\n\nfrom .base import Shape\n\n\nclass Circle(Shape):\n    \"\"\"EDGE: inherits (Circle -> Shape). EDGE: imports (circle -> math, circle -> base).\"\"\"\n\n    name = \"circle\"\n\n    def __init__(self, radius: float) -> None:\n        self.radius = radius\n\n    def area(self) -> float:\n        # cross-module call into the stdlib: math.pow\n        return math.pi * math.pow(self.radius, 2)",
+      "children": [
+        "shapes.circle.Circle"
+      ]
+    },
+    {
+      "id": "shapes.square",
+      "name": "square",
+      "type": "module",
+      "level": 1,
+      "parent": "shapes",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/square.py",
+      "source_line_start": 1,
+      "source_line_end": 11,
+      "source_code": "from .base import Shape\n\n\nclass Square(Shape):\n    name = \"square\"\n\n    def __init__(self, side: float) -> None:\n        self.side = side\n\n    def area(self) -> float:\n        return self.side * self.side",
+      "children": [
+        "shapes.square.Square"
+      ]
+    },
+    {
+      "id": "report.builder.build_report",
+      "name": "build_report",
+      "type": "function",
+      "level": 2,
+      "parent": "report.builder",
+      "package_color": "report",
+      "description": "",
+      "source_file": "toyrepo/report/builder.py",
+      "source_line_start": 7,
+      "source_line_end": 12,
+      "source_code": "def build_report(radius: float, side: float) -> str:\n    \"\"\"EDGE: instantiates (build_report -> Circle, build_report -> Square).\n    EDGE: calls, cross-package (build_report -> format_many).\"\"\"\n    shapes = [Circle(radius), Square(side)]\n    lines = format_many(shapes)\n    return \"\\n\".join(lines)",
+      "signature": "def build_report( radius: float, side: float ) -> str:",
+      "children": []
+    },
+    {
+      "id": "report.formatter.format_area",
+      "name": "format_area",
+      "type": "function",
+      "level": 2,
+      "parent": "report.formatter",
+      "package_color": "report",
+      "description": "",
+      "source_file": "toyrepo/report/formatter.py",
+      "source_line_start": 4,
+      "source_line_end": 10,
+      "source_code": "def format_area(shape: Shape) -> str:\n    \"\"\"HARD CASE: dynamic dispatch.\n\n    `shape.area()` statically resolves to Shape.area, but at runtime it is\n    Circle.area or Square.area. Watch what the index says here.\n    \"\"\"\n    return f\"area={shape.area():.2f}\"",
+      "signature": "def format_area( shape: Shape ) -> str:",
+      "children": []
+    },
+    {
+      "id": "report.formatter.format_many",
+      "name": "format_many",
+      "type": "function",
+      "level": 2,
+      "parent": "report.formatter",
+      "package_color": "report",
+      "description": "",
+      "source_file": "toyrepo/report/formatter.py",
+      "source_line_start": 13,
+      "source_line_end": 15,
+      "source_code": "def format_many(shapes: list[Shape]) -> list[str]:\n    # direct same-module call: format_many -> format_area\n    return [format_area(s) for s in shapes]",
+      "signature": "def format_many( shapes: list[Shape] ) -> list[str]:",
+      "children": []
+    },
+    {
+      "id": "shapes.base.Shape",
+      "name": "Shape",
+      "type": "class",
+      "level": 2,
+      "parent": "shapes.base",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/base.py",
+      "source_line_start": 1,
+      "source_line_end": 11,
+      "source_code": "class Shape:\n    \"\"\"Abstract base for all shapes.\"\"\"\n\n    name = \"shape\"\n\n    def area(self) -> float:\n        raise NotImplementedError\n\n    def describe(self) -> str:\n        # direct same-class method call: describe -> area\n        return f\"{self.name} with area {self.area():.2f}\"",
+      "children": [
+        "shapes.base.Shape.area",
+        "shapes.base.Shape.describe"
+      ]
+    },
+    {
+      "id": "shapes.circle.Circle",
+      "name": "Circle",
+      "type": "class",
+      "level": 2,
+      "parent": "shapes.circle",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/circle.py",
+      "source_line_start": 6,
+      "source_line_end": 16,
+      "source_code": "class Circle(Shape):\n    \"\"\"EDGE: inherits (Circle -> Shape). EDGE: imports (circle -> math, circle -> base).\"\"\"\n\n    name = \"circle\"\n\n    def __init__(self, radius: float) -> None:\n        self.radius = radius\n\n    def area(self) -> float:\n        # cross-module call into the stdlib: math.pow\n        return math.pi * math.pow(self.radius, 2)",
+      "children": [
+        "shapes.circle.Circle.__init__",
+        "shapes.circle.Circle.area"
+      ]
+    },
+    {
+      "id": "shapes.square.Square",
+      "name": "Square",
+      "type": "class",
+      "level": 2,
+      "parent": "shapes.square",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/square.py",
+      "source_line_start": 4,
+      "source_line_end": 11,
+      "source_code": "class Square(Shape):\n    name = \"square\"\n\n    def __init__(self, side: float) -> None:\n        self.side = side\n\n    def area(self) -> float:\n        return self.side * self.side",
+      "children": [
+        "shapes.square.Square.__init__",
+        "shapes.square.Square.area"
+      ]
+    },
+    {
+      "id": "shapes.base.Shape.area",
+      "name": "area",
+      "type": "function",
+      "level": 3,
+      "parent": "shapes.base.Shape",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/base.py",
+      "source_line_start": 6,
+      "source_line_end": 7,
+      "source_code": "    def area(self) -> float:\n        raise NotImplementedError",
+      "signature": "def area( self ) -> float:",
+      "children": []
+    },
+    {
+      "id": "shapes.base.Shape.describe",
+      "name": "describe",
+      "type": "function",
+      "level": 3,
+      "parent": "shapes.base.Shape",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/base.py",
+      "source_line_start": 9,
+      "source_line_end": 11,
+      "source_code": "    def describe(self) -> str:\n        # direct same-class method call: describe -> area\n        return f\"{self.name} with area {self.area():.2f}\"",
+      "signature": "def describe( self ) -> str:",
+      "children": []
+    },
+    {
+      "id": "shapes.circle.Circle.__init__",
+      "name": "__init__",
+      "type": "function",
+      "level": 3,
+      "parent": "shapes.circle.Circle",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/circle.py",
+      "source_line_start": 11,
+      "source_line_end": 12,
+      "source_code": "    def __init__(self, radius: float) -> None:\n        self.radius = radius",
+      "signature": "def __init__( self, radius: float ) -> None:",
+      "children": []
+    },
+    {
+      "id": "shapes.circle.Circle.area",
+      "name": "area",
+      "type": "function",
+      "level": 3,
+      "parent": "shapes.circle.Circle",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/circle.py",
+      "source_line_start": 14,
+      "source_line_end": 16,
+      "source_code": "    def area(self) -> float:\n        # cross-module call into the stdlib: math.pow\n        return math.pi * math.pow(self.radius, 2)",
+      "signature": "def area( self ) -> float:",
+      "children": []
+    },
+    {
+      "id": "shapes.square.Square.__init__",
+      "name": "__init__",
+      "type": "function",
+      "level": 3,
+      "parent": "shapes.square.Square",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/square.py",
+      "source_line_start": 7,
+      "source_line_end": 8,
+      "source_code": "    def __init__(self, side: float) -> None:\n        self.side = side",
+      "signature": "def __init__( self, side: float ) -> None:",
+      "children": []
+    },
+    {
+      "id": "shapes.square.Square.area",
+      "name": "area",
+      "type": "function",
+      "level": 3,
+      "parent": "shapes.square.Square",
+      "package_color": "shapes",
+      "description": "",
+      "source_file": "toyrepo/shapes/square.py",
+      "source_line_start": 10,
+      "source_line_end": 11,
+      "source_code": "    def area(self) -> float:\n        return self.side * self.side",
+      "signature": "def area( self ) -> float:",
+      "children": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_main__report__calls__L0",
+      "source": "main",
+      "target": "report",
+      "relation": "calls",
+      "level": 0,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_main__report__imports__L0",
+      "source": "main",
+      "target": "report",
+      "relation": "imports",
+      "level": 0,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2
+    },
+    {
+      "id": "edge_main__shapes__calls__L0",
+      "source": "main",
+      "target": "shapes",
+      "relation": "calls",
+      "level": 0,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_main__shapes__imports__L0",
+      "source": "main",
+      "target": "shapes",
+      "relation": "imports",
+      "level": 0,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 3
+    },
+    {
+      "id": "edge_report__shapes__calls__L0",
+      "source": "report",
+      "target": "shapes",
+      "relation": "calls",
+      "level": 0,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_report__shapes__imports__L0",
+      "source": "report",
+      "target": "shapes",
+      "relation": "imports",
+      "level": 0,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 6
+    },
+    {
+      "id": "edge_report__shapes__instantiates__L0",
+      "source": "report",
+      "target": "shapes",
+      "relation": "instantiates",
+      "level": 0,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2
+    },
+    {
+      "id": "edge_main.dispatch__shapes.circle__calls__L1",
+      "source": "main.dispatch",
+      "target": "shapes.circle",
+      "relation": "calls",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_main.main__main.dispatch__calls",
+      "source": "main.main",
+      "target": "main.dispatch",
+      "relation": "calls",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        28
+      ]
+    },
+    {
+      "id": "edge_main.main__main.run_with_callback__calls",
+      "source": "main.main",
+      "target": "main.run_with_callback",
+      "relation": "calls",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        27
+      ]
+    },
+    {
+      "id": "edge_main.main__report.builder__calls__L1",
+      "source": "main.main",
+      "target": "report.builder",
+      "relation": "calls",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_main__report.builder__imports",
+      "source": "main",
+      "target": "report.builder",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "edge_main__shapes.circle__imports",
+      "source": "main",
+      "target": "shapes.circle",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 3,
+      "call_sites": [
+        2,
+        2,
+        15
+      ]
+    },
+    {
+      "id": "edge_report.builder__report.formatter__calls__L1",
+      "source": "report.builder",
+      "target": "report.formatter",
+      "relation": "calls",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_report.builder__report.formatter__imports",
+      "source": "report.builder",
+      "target": "report.formatter",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        4,
+        4
+      ]
+    },
+    {
+      "id": "edge_report.builder__shapes.circle__imports",
+      "source": "report.builder",
+      "target": "shapes.circle",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "edge_report.builder__shapes.circle__instantiates__L1",
+      "source": "report.builder",
+      "target": "shapes.circle",
+      "relation": "instantiates",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_report.builder__shapes.square__imports",
+      "source": "report.builder",
+      "target": "shapes.square",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "edge_report.builder__shapes.square__instantiates__L1",
+      "source": "report.builder",
+      "target": "shapes.square",
+      "relation": "instantiates",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_report.formatter__shapes.base__calls__L1",
+      "source": "report.formatter",
+      "target": "shapes.base",
+      "relation": "calls",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_report.formatter__shapes.base__imports",
+      "source": "report.formatter",
+      "target": "shapes.base",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "edge_shapes.circle__shapes.base__imports",
+      "source": "shapes.circle",
+      "target": "shapes.base",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": "edge_shapes.circle__shapes.base__inherits__L1",
+      "source": "shapes.circle",
+      "target": "shapes.base",
+      "relation": "inherits",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_shapes.square__shapes.base__imports",
+      "source": "shapes.square",
+      "target": "shapes.base",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "edge_shapes.square__shapes.base__inherits__L1",
+      "source": "shapes.square",
+      "target": "shapes.base",
+      "relation": "inherits",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_shapes__shapes.base__imports",
+      "source": "shapes",
+      "target": "shapes.base",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        1,
+        1
+      ]
+    },
+    {
+      "id": "edge_shapes__shapes.circle__imports",
+      "source": "shapes",
+      "target": "shapes.circle",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        2,
+        2
+      ]
+    },
+    {
+      "id": "edge_shapes__shapes.square__imports",
+      "source": "shapes",
+      "target": "shapes.square",
+      "relation": "imports",
+      "level": 1,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 2,
+      "call_sites": [
+        3,
+        3
+      ]
+    },
+    {
+      "id": "edge_main.main__report.builder.build_report__calls",
+      "source": "main.main",
+      "target": "report.builder.build_report",
+      "relation": "calls",
+      "level": 2,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        26
+      ]
+    },
+    {
+      "id": "edge_report.builder.build_report__report.formatter.format_many__calls",
+      "source": "report.builder.build_report",
+      "target": "report.formatter.format_many",
+      "relation": "calls",
+      "level": 2,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        11
+      ]
+    },
+    {
+      "id": "edge_report.builder.build_report__shapes.circle.Circle__instantiates",
+      "source": "report.builder.build_report",
+      "target": "shapes.circle.Circle",
+      "relation": "instantiates",
+      "level": 2,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        10
+      ]
+    },
+    {
+      "id": "edge_report.builder.build_report__shapes.square.Square__instantiates",
+      "source": "report.builder.build_report",
+      "target": "shapes.square.Square",
+      "relation": "instantiates",
+      "level": 2,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        10
+      ]
+    },
+    {
+      "id": "edge_report.formatter.format_area__shapes.base.Shape__calls__L2",
+      "source": "report.formatter.format_area",
+      "target": "shapes.base.Shape",
+      "relation": "calls",
+      "level": 2,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_report.formatter.format_many__report.formatter.format_area__calls",
+      "source": "report.formatter.format_many",
+      "target": "report.formatter.format_area",
+      "relation": "calls",
+      "level": 2,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        15
+      ]
+    },
+    {
+      "id": "edge_shapes.circle.Circle__shapes.base.Shape__inherits",
+      "source": "shapes.circle.Circle",
+      "target": "shapes.base.Shape",
+      "relation": "inherits",
+      "level": 2,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_shapes.square.Square__shapes.base.Shape__inherits",
+      "source": "shapes.square.Square",
+      "target": "shapes.base.Shape",
+      "relation": "inherits",
+      "level": 2,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1
+    },
+    {
+      "id": "edge_main.dispatch__shapes.circle.Circle.area__calls",
+      "source": "main.dispatch",
+      "target": "shapes.circle.Circle.area",
+      "relation": "calls",
+      "level": 3,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        22
+      ]
+    },
+    {
+      "id": "edge_report.formatter.format_area__shapes.base.Shape.area__calls",
+      "source": "report.formatter.format_area",
+      "target": "shapes.base.Shape.area",
+      "relation": "calls",
+      "level": 3,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        10
+      ]
+    },
+    {
+      "id": "edge_shapes.base.Shape.describe__shapes.base.Shape.area__calls",
+      "source": "shapes.base.Shape.describe",
+      "target": "shapes.base.Shape.area",
+      "relation": "calls",
+      "level": 3,
+      "label": "",
+      "confidence": "EXTRACTED",
+      "weight": 1,
+      "call_sites": [
+        11
+      ]
+    }
+  ]
+}

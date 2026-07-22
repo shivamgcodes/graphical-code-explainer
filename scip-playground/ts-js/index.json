@@ -1,0 +1,1734 @@
+{
+  "metadata": {
+    "tool": "scip-typescript",
+    "tool_version": "0.4.0",
+    "project_root": "file:///home/shivam/Desktop/noveum/graphical-code-explainer/scip-playground/ts-js"
+  },
+  "documents": [
+    {
+      "relative_path": "shapes.ts",
+      "occurrences": [
+        {
+          "range": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            0,
+            0,
+            25,
+            0
+          ]
+        },
+        {
+          "range": [
+            0,
+            13,
+            0,
+            18
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            0,
+            0,
+            11,
+            1
+          ]
+        },
+        {
+          "range": [
+            1,
+            2,
+            1,
+            6
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#name.",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            3,
+            2,
+            3,
+            6
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#area().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            3,
+            2,
+            5,
+            3
+          ]
+        },
+        {
+          "range": [
+            4,
+            14,
+            4,
+            19
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es5.d.ts`/Error#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            4,
+            14,
+            4,
+            19
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es5.d.ts`/Error.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            7,
+            2,
+            7,
+            10
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#describe().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            7,
+            2,
+            10,
+            3
+          ]
+        },
+        {
+          "range": [
+            9,
+            19,
+            9,
+            23
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#name.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            9,
+            42,
+            9,
+            46
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#area().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            9,
+            49,
+            9,
+            56
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es5.d.ts`/Number#toFixed().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            13,
+            13,
+            13,
+            19
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            13,
+            0,
+            24,
+            1
+          ]
+        },
+        {
+          "range": [
+            13,
+            28,
+            13,
+            33
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            15,
+            2,
+            15,
+            6
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#name.",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            17,
+            2,
+            17,
+            13
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#`<constructor>`().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            17,
+            2,
+            19,
+            3
+          ]
+        },
+        {
+          "range": [
+            17,
+            21,
+            17,
+            27
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#`<constructor>`().(radius)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            21,
+            2,
+            21,
+            6
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#area().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            21,
+            2,
+            23,
+            3
+          ]
+        },
+        {
+          "range": [
+            22,
+            11,
+            22,
+            15
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es5.d.ts`/Math#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            22,
+            11,
+            22,
+            15
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es5.d.ts`/Math.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            22,
+            11,
+            22,
+            15
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es2015.core.d.ts`/Math#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            22,
+            11,
+            22,
+            15
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es2015.symbol.wellknown.d.ts`/Math#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            22,
+            11,
+            22,
+            15
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.esnext.float16.d.ts`/Math#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            22,
+            16,
+            22,
+            18
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es5.d.ts`/Math#PI.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            22,
+            26,
+            22,
+            32
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#`<constructor>`().(radius)",
+          "roles": [
+            "Reference"
+          ]
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/",
+          "documentation": [
+            "```ts\nmodule \"shapes.ts\"\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "documentation": [
+            "```ts\nclass Shape\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#name.",
+          "documentation": [
+            "```ts\n(property) name: string\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#area().",
+          "documentation": [
+            "```ts\n(method) area(): number\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#describe().",
+          "documentation": [
+            "```ts\n(method) describe(): string\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#",
+          "documentation": [
+            "```ts\nclass Circle\n```"
+          ],
+          "relationships": [
+            {
+              "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+              "is_implementation": true
+            }
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#name.",
+          "documentation": [
+            "```ts\n(property) name: string\n```",
+            "EDGE: inherits (Circle -> Shape)."
+          ],
+          "relationships": [
+            {
+              "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#name.",
+              "is_reference": true,
+              "is_implementation": true
+            }
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#`<constructor>`().",
+          "documentation": [
+            "```ts\nconstructor(radius: number): Circle\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#`<constructor>`().(radius)",
+          "documentation": [
+            "```ts\n(property) radius: number\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#area().",
+          "documentation": [
+            "```ts\n(method) area(): number\n```"
+          ],
+          "relationships": [
+            {
+              "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#area().",
+              "is_reference": true,
+              "is_implementation": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "relative_path": "legacy.js",
+      "occurrences": [
+        {
+          "range": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            1,
+            0,
+            29,
+            0
+          ]
+        },
+        {
+          "range": [
+            1,
+            9,
+            1,
+            14
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            1,
+            22,
+            1,
+            32
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            3,
+            13,
+            3,
+            19
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            3,
+            0,
+            13,
+            1
+          ]
+        },
+        {
+          "range": [
+            3,
+            28,
+            3,
+            33
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            5,
+            2,
+            5,
+            13
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#`<constructor>`().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            5,
+            2,
+            8,
+            3
+          ]
+        },
+        {
+          "range": [
+            5,
+            14,
+            5,
+            18
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#`<constructor>`().(side)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            7,
+            9,
+            7,
+            13
+          ],
+          "symbol": "local 1",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            7,
+            16,
+            7,
+            20
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#`<constructor>`().(side)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            10,
+            2,
+            10,
+            6
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#area().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            10,
+            2,
+            12,
+            3
+          ]
+        },
+        {
+          "range": [
+            11,
+            16,
+            11,
+            20
+          ],
+          "symbol": "local 1",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            11,
+            28,
+            11,
+            32
+          ],
+          "symbol": "local 1",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            15,
+            16,
+            15,
+            29
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/runCallbackJs().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            15,
+            0,
+            18,
+            1
+          ]
+        },
+        {
+          "range": [
+            15,
+            30,
+            15,
+            37
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/runCallbackJs().(factory)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            15,
+            39,
+            15,
+            44
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/runCallbackJs().(value)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            17,
+            9,
+            17,
+            16
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/runCallbackJs().(factory)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            17,
+            17,
+            17,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/runCallbackJs().(value)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            20,
+            6,
+            20,
+            14
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/HANDLERS.",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            21,
+            2,
+            21,
+            8
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/square0:",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            21,
+            10,
+            21,
+            16
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            24,
+            16,
+            24,
+            26
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            24,
+            0,
+            28,
+            1
+          ]
+        },
+        {
+          "range": [
+            24,
+            27,
+            24,
+            31
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().(kind)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            24,
+            33,
+            24,
+            38
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().(value)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            26,
+            8,
+            26,
+            11
+          ],
+          "symbol": "local 4",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            26,
+            14,
+            26,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/HANDLERS.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            26,
+            23,
+            26,
+            27
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().(kind)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            27,
+            13,
+            27,
+            16
+          ],
+          "symbol": "local 4",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            27,
+            17,
+            27,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().(value)",
+          "roles": [
+            "Reference"
+          ]
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/",
+          "documentation": [
+            "```ts\nmodule \"legacy.js\"\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#",
+          "documentation": [
+            "```ts\nclass Square\n```"
+          ],
+          "relationships": [
+            {
+              "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+              "is_implementation": true
+            }
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#`<constructor>`().",
+          "documentation": [
+            "```ts\nconstructor(side: any): Square\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#`<constructor>`().(side)",
+          "documentation": [
+            "```ts\n(parameter) side: any\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#area().",
+          "documentation": [
+            "```ts\n(method) area(): number\n```"
+          ],
+          "relationships": [
+            {
+              "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#area().",
+              "is_reference": true,
+              "is_implementation": true
+            }
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/runCallbackJs().",
+          "documentation": [
+            "```ts\nfunction runCallbackJs(factory: any, value: any): any\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/runCallbackJs().(factory)",
+          "documentation": [
+            "```ts\n(parameter) factory: any\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/runCallbackJs().(value)",
+          "documentation": [
+            "```ts\n(parameter) value: any\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/HANDLERS.",
+          "documentation": [
+            "```ts\nvar HANDLERS: { square: typeof Square; }\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/square0:",
+          "documentation": [
+            "```ts\n(property) square: typeof Square\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().",
+          "documentation": [
+            "```ts\nfunction dispatchJs(kind: any, value: any): any\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().(kind)",
+          "documentation": [
+            "```ts\n(parameter) kind: any\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().(value)",
+          "documentation": [
+            "```ts\n(parameter) value: any\n```"
+          ]
+        },
+        {
+          "symbol": "local 4",
+          "documentation": [
+            "```ts\nvar cls: any\n```"
+          ]
+        }
+      ]
+    },
+    {
+      "relative_path": "main.ts",
+      "occurrences": [
+        {
+          "range": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            0,
+            0,
+            33,
+            0
+          ]
+        },
+        {
+          "range": [
+            0,
+            9,
+            0,
+            15
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            0,
+            17,
+            0,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            0,
+            30,
+            0,
+            40
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            1,
+            9,
+            1,
+            15
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            1,
+            17,
+            1,
+            27
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            1,
+            35,
+            1,
+            45
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            3,
+            16,
+            3,
+            26
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/formatArea().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            3,
+            0,
+            6,
+            1
+          ]
+        },
+        {
+          "range": [
+            3,
+            27,
+            3,
+            32
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/formatArea().(shape)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            3,
+            34,
+            3,
+            39
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            5,
+            17,
+            5,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/formatArea().(shape)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            5,
+            23,
+            5,
+            27
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#area().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            5,
+            30,
+            5,
+            37
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es5.d.ts`/Number#toFixed().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            8,
+            16,
+            8,
+            31
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            8,
+            0,
+            15,
+            1
+          ]
+        },
+        {
+          "range": [
+            9,
+            2,
+            9,
+            9
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().(factory)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            9,
+            12,
+            9,
+            13
+          ],
+          "symbol": "local 1",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            9,
+            26,
+            9,
+            31
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            10,
+            2,
+            10,
+            7
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().(value)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            14,
+            9,
+            14,
+            16
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().(factory)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            14,
+            17,
+            14,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().(value)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            14,
+            24,
+            14,
+            28
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#area().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            17,
+            6,
+            17,
+            14
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/HANDLERS.",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            17,
+            16,
+            17,
+            22
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.es5.d.ts`/Record#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            17,
+            36,
+            17,
+            37
+          ],
+          "symbol": "local 3",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            17,
+            50,
+            17,
+            55
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            18,
+            2,
+            18,
+            8
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/circle0:",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            18,
+            10,
+            18,
+            16
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            21,
+            16,
+            21,
+            24
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            21,
+            0,
+            25,
+            1
+          ]
+        },
+        {
+          "range": [
+            21,
+            25,
+            21,
+            29
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().(kind)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            21,
+            39,
+            21,
+            44
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().(value)",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            23,
+            8,
+            23,
+            11
+          ],
+          "symbol": "local 6",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            23,
+            14,
+            23,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/HANDLERS.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            23,
+            23,
+            23,
+            27
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().(kind)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            24,
+            13,
+            24,
+            16
+          ],
+          "symbol": "local 6",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            24,
+            17,
+            24,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().(value)",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            24,
+            24,
+            24,
+            28
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Shape#area().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            27,
+            16,
+            27,
+            20
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/main().",
+          "roles": [
+            "Definition"
+          ],
+          "enclosing_range": [
+            27,
+            0,
+            32,
+            1
+          ]
+        },
+        {
+          "range": [
+            28,
+            2,
+            28,
+            9
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.dom.d.ts`/console.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            28,
+            2,
+            28,
+            9
+          ],
+          "symbol": "scip-typescript npm @types/node 26.1.0 web-globals/`console.d.ts`/global/console.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            28,
+            10,
+            28,
+            13
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.dom.d.ts`/Console#log().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            28,
+            14,
+            28,
+            24
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/formatArea().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            28,
+            29,
+            28,
+            35
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#`<constructor>`().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            29,
+            2,
+            29,
+            9
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.dom.d.ts`/console.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            29,
+            2,
+            29,
+            9
+          ],
+          "symbol": "scip-typescript npm @types/node 26.1.0 web-globals/`console.d.ts`/global/console.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            29,
+            10,
+            29,
+            13
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.dom.d.ts`/Console#log().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            29,
+            14,
+            29,
+            29
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            29,
+            31,
+            29,
+            32
+          ],
+          "symbol": "local 11",
+          "roles": [
+            "Definition"
+          ]
+        },
+        {
+          "range": [
+            29,
+            41,
+            29,
+            47
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `shapes.ts`/Circle#`<constructor>`().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            29,
+            48,
+            29,
+            49
+          ],
+          "symbol": "local 11",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            30,
+            2,
+            30,
+            9
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.dom.d.ts`/console.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            30,
+            2,
+            30,
+            9
+          ],
+          "symbol": "scip-typescript npm @types/node 26.1.0 web-globals/`console.d.ts`/global/console.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            30,
+            10,
+            30,
+            13
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.dom.d.ts`/Console#log().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            30,
+            14,
+            30,
+            22
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            31,
+            2,
+            31,
+            9
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.dom.d.ts`/console.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            31,
+            2,
+            31,
+            9
+          ],
+          "symbol": "scip-typescript npm @types/node 26.1.0 web-globals/`console.d.ts`/global/console.",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            31,
+            10,
+            31,
+            13
+          ],
+          "symbol": "scip-typescript npm typescript 5.9.3 lib/`lib.dom.d.ts`/Console#log().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            31,
+            18,
+            31,
+            24
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#`<constructor>`().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            31,
+            28,
+            31,
+            32
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/Square#area().",
+          "roles": [
+            "Reference"
+          ]
+        },
+        {
+          "range": [
+            31,
+            37,
+            31,
+            47
+          ],
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `legacy.js`/dispatchJs().",
+          "roles": [
+            "Reference"
+          ]
+        }
+      ],
+      "symbols": [
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/",
+          "documentation": [
+            "```ts\nmodule \"main.ts\"\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/formatArea().",
+          "documentation": [
+            "```ts\nfunction formatArea(shape: Shape): string\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/formatArea().(shape)",
+          "documentation": [
+            "```ts\n(parameter) shape: Shape\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().",
+          "documentation": [
+            "```ts\nfunction runWithCallback(factory: (v: number) => Shape, value: number): number\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().(factory)",
+          "documentation": [
+            "```ts\n(parameter) factory: (v: number) => Shape\n```"
+          ]
+        },
+        {
+          "symbol": "local 1",
+          "documentation": [
+            "```ts\n(parameter) v: number\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/runWithCallback().(value)",
+          "documentation": [
+            "```ts\n(parameter) value: number\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/HANDLERS.",
+          "documentation": [
+            "```ts\nvar HANDLERS: Record<string, new (v: number) => Shape>\n```"
+          ]
+        },
+        {
+          "symbol": "local 3",
+          "documentation": [
+            "```ts\n(parameter) v: number\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/circle0:",
+          "documentation": [
+            "```ts\n(property) circle: typeof Circle\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().",
+          "documentation": [
+            "```ts\nfunction dispatch(kind: string, value: number): number\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().(kind)",
+          "documentation": [
+            "```ts\n(parameter) kind: string\n```"
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/dispatch().(value)",
+          "documentation": [
+            "```ts\n(parameter) value: number\n```"
+          ]
+        },
+        {
+          "symbol": "local 6",
+          "documentation": [
+            "```ts\nvar cls: new (v: number) => Shape\n```",
+            "HARD CASE 3, TYPED: dict dispatch through an annotated Record."
+          ]
+        },
+        {
+          "symbol": "scip-typescript npm tsjs-toy 0.1.0 `main.ts`/main().",
+          "documentation": [
+            "```ts\nfunction main(): void\n```"
+          ]
+        },
+        {
+          "symbol": "local 11",
+          "documentation": [
+            "```ts\n(parameter) v: number\n```"
+          ]
+        }
+      ]
+    }
+  ],
+  "external_symbols": []
+}

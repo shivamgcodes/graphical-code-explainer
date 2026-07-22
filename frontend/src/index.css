@@ -1,0 +1,148 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --canvas: #0d0d0d;
+  --surface: #1a1a2e;
+  --surface-node-hi: #1e1e34;
+  --surface-raised: #20203a;
+  --surface-pill: #14141f;
+  --surface-tooltip: #16161f;
+  --panel: #111118;
+  --hairline: #2a2a3e;
+  --hairline-soft: #232333;
+  --edge: #3a3a5c;
+  --edge-active: #7a7afc; /* UI chrome accent (focus rings, logo) */
+  /* Graph wires — neon yellow so connections read clearly on near-black. */
+  --wire: #cdd24e;
+  --wire-hot: #f3f562;
+  --ink: #f4f4f8;
+  --ink-muted: #d6d6e0;
+  --ink-faint: #aeaec0;
+  /* Side panel: ~35% of viewport (UI.md), clamped to a sane range. */
+  --panel-w: clamp(380px, 34vw, 560px);
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: 'Inter', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+/* ── React Flow theming ──────────────────────────────────────────────────── */
+.react-flow {
+  --xy-background-color: var(--canvas);
+  background: var(--canvas);
+}
+
+/* Our node cards bring their own surface — strip React Flow's default chrome. */
+.react-flow__node {
+  width: auto;
+  font-family: inherit;
+}
+.react-flow__node-default,
+.react-flow__node.selectable {
+  border: none;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* Hide the connection handles entirely — this graph is read-only. */
+.react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+}
+
+.react-flow__attribution {
+  display: none;
+}
+
+.react-flow__edge-path {
+  transition: stroke 160ms ease, stroke-width 160ms ease;
+}
+
+.react-flow__controls {
+  display: none;
+}
+
+/* Thin, dark scrollbars for the side panel / source view. */
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: #2a2a3e;
+  border-radius: 6px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: #3a3a52;
+  background-clip: padding-box;
+}
+
+/* Subtle entrance for nodes when a level swaps in. */
+@keyframes node-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Respect reduced-motion: collapse entrances + heavy transitions to near-instant
+   cross-fades. JS-driven camera durations are zeroed separately (see motion.ts). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .react-flow__edge-path {
+    transition: none !important;
+  }
+}
+
+/* ── Shiki source block (VS Code Dark+) ──────────────────────────────────── */
+.source-block pre.shiki {
+  margin: 0;
+  padding: 14px 16px;
+  background: transparent !important;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 12.5px;
+  line-height: 1.65;
+  tab-size: 4;
+}
+.source-block code {
+  font-family: inherit;
+  white-space: pre;
+}
+
