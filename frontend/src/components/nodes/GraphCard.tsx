@@ -12,8 +12,10 @@ export interface CardData {
   accent: string
   drillable: boolean
   pinned?: boolean
-  /** Per-edge handle y-offsets from the layout (west = in, east = out). */
+  /** Per-edge handle offsets from the layout (west/east y, or north/south x). */
   handles?: { in: number[]; out: number[] }
+  /** Edge-attachment axis: 'H' = west/east ports, 'V' = north/south ports. */
+  orient?: 'H' | 'V'
   [key: string]: unknown
 }
 
@@ -22,37 +24,50 @@ export interface CardData {
  * ELK ports exactly — edges never share an exit/entry segment. React Flow
  * caches handle bounds, so it must be told when the set changes.
  */
-export function EdgeHandles({ nodeId, handles }: { nodeId: string; handles?: { in: number[]; out: number[] } }) {
+export function EdgeHandles({
+  nodeId,
+  handles,
+  orient = 'H',
+}: {
+  nodeId: string
+  handles?: { in: number[]; out: number[] }
+  orient?: 'H' | 'V'
+}) {
   const updateNodeInternals = useUpdateNodeInternals()
-  const sig = handles ? `${handles.in.join(',')}|${handles.out.join(',')}` : ''
-  // Layout effect (pre-paint): when a re-layout changes the fan on a mounted
-  // card, refresh RF's cached handle bounds as early as possible so edges
-  // spend at most RF's own internal deferral — not a painted frame — anchored
-  // to stale positions.
+  const sig = (handles ? `${handles.in.join(',')}|${handles.out.join(',')}` : '') + `|${orient}`
+  // Layout effect (pre-paint): when a re-layout changes the fan (or flips the
+  // port axis) on a mounted card, refresh RF's cached handle bounds as early as
+  // possible so edges spend at most RF's own internal deferral — not a painted
+  // frame — anchored to stale positions.
   useLayoutEffect(() => {
     updateNodeInternals(nodeId)
   }, [nodeId, sig, updateNodeInternals])
   const ins = handles?.in.length ? handles.in : [undefined]
   const outs = handles?.out.length ? handles.out : [undefined]
+  // 'V' (DOWN flow): edges enter the top, leave the bottom; the offset is an x.
+  // 'H' (default): edges enter the left, leave the right; the offset is a y.
+  const inPos = orient === 'V' ? Position.Top : Position.Left
+  const outPos = orient === 'V' ? Position.Bottom : Position.Right
+  const off = (v: number | undefined) => (v == null ? {} : orient === 'V' ? { left: v } : { top: v })
   return (
     <>
-      {ins.map((y, i) => (
+      {ins.map((v, i) => (
         <Handle
           key={`in-${i}`}
           id={`in-${i}`}
           type="target"
-          position={Position.Left}
-          style={{ opacity: 0, ...(y != null ? { top: y } : {}) }}
+          position={inPos}
+          style={{ opacity: 0, ...off(v) }}
           isConnectable={false}
         />
       ))}
-      {outs.map((y, i) => (
+      {outs.map((v, i) => (
         <Handle
           key={`out-${i}`}
           id={`out-${i}`}
           type="source"
-          position={Position.Right}
-          style={{ opacity: 0, ...(y != null ? { top: y } : {}) }}
+          position={outPos}
+          style={{ opacity: 0, ...off(v) }}
           isConnectable={false}
         />
       ))}
@@ -66,7 +81,7 @@ const BEVEL = 'inset 0 1px 0 rgba(255,255,255,0.06), inset 0 -1px 0 rgba(0,0,0,0
 const BEVEL_HI = 'inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.35)'
 
 function GraphCardImpl({ data }: NodeProps) {
-  const { node, accent: baseAccent, drillable, pinned, handles } = data as CardData
+  const { node, accent: baseAccent, drillable, pinned, handles, orient } = data as CardData
   // Private symbols (leading underscore) keep the package hue but in a much
   // paler tint — visibly different from the public accent without losing
   // contrast. The tint drives the bar, border, name, and chip together so the
@@ -129,7 +144,7 @@ function GraphCardImpl({ data }: NodeProps) {
         willChange: 'transform',
       }}
     >
-      <EdgeHandles nodeId={node.id} handles={handles} />
+      <EdgeHandles nodeId={node.id} handles={handles} orient={orient} />
 
       {/* Accent bar — the one consistent brand signal across every level. */}
       <span
@@ -217,7 +232,7 @@ function SystemBody({
         <h3 className="text-[17px] font-semibold leading-none tracking-tight text-ink">{node.name}</h3>
         {drillable && <ChildrenBadge count={node.children.length} accent={accent} />}
       </div>
-      <p className="line-clamp-4 text-[12.5px] font-normal leading-relaxed text-ink-muted">{node.description}</p>
+      <p className="line-clamp-4 text-[13px] font-normal leading-relaxed text-ink-muted">{node.description}</p>
     </div>
   )
 }
@@ -238,12 +253,12 @@ function ModuleBody({
   return (
     <div className="flex h-full flex-col py-3 pl-4 pr-3">
       <div className={clsx('flex items-center gap-2', pinned && 'pr-16')}>
-        <span className="truncate font-mono text-[13px] font-medium text-ink">{node.name}</span>
+        <span className="truncate font-mono text-[14px] font-medium text-ink">{node.name}</span>
         {isPrivate && <PrivateChip accent={accent} />}
         {drillable && <ChildrenBadge count={node.children.length} accent={accent} />}
       </div>
       <div className="my-2 h-px w-full" style={{ background: withAlpha(accent, 0.16) }} />
-      <p className="line-clamp-3 text-[11.5px] font-normal leading-relaxed text-ink-muted">{node.description}</p>
+      <p className="line-clamp-3 text-[12.5px] font-normal leading-relaxed text-ink-muted">{node.description}</p>
     </div>
   )
 }
@@ -277,7 +292,7 @@ function FunctionBody({
         <span className="mt-0.5 truncate font-mono text-[10.5px] text-ink-muted">{node.signature}</span>
       )}
       <div className="my-1.5 h-px w-full" style={{ background: withAlpha(accent, 0.14) }} />
-      <p className="line-clamp-2 text-[11.5px] font-normal leading-snug text-ink-muted">{node.description}</p>
+      <p className="line-clamp-2 text-[12px] font-normal leading-snug text-ink-muted">{node.description}</p>
     </div>
   )
 }

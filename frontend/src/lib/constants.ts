@@ -3,10 +3,10 @@ import type { GraphLevel } from '@/types/graph'
 // Rendered card dimensions per level. The layout engine and the node
 // components must agree on these so positions line up exactly.
 export const NODE_SIZE: Record<GraphLevel, { width: number; height: number }> = {
-  0: { width: 264, height: 152 }, // package — large
-  1: { width: 236, height: 128 }, // module / class — medium
-  2: { width: 324, height: 108 }, // function — compact but wide (signature)
-  3: { width: 324, height: 108 }, // method — same card as function
+  0: { width: 344, height: 164 }, // package — large
+  1: { width: 364, height: 146 }, // module / class — medium
+  2: { width: 400, height: 116 }, // function — compact but wide (signature)
+  3: { width: 400, height: 116 }, // method — same card as function
 }
 
 // Camera animation duration for drill-in / zoom-out, in ms (UX.md: ~300ms).

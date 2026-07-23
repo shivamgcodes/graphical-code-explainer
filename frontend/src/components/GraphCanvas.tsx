@@ -48,6 +48,22 @@ const nodeTypes = {
 }
 const edgeTypes = { labeled: LabeledEdge }
 
+/** Shift every node position and edge route by (dx, dy). Used to re-anchor a
+ * fresh layout so a stable node stays where it was across a pin/unpin. */
+function translateLayout(res: LayoutResult, dx: number, dy: number): LayoutResult {
+  if (!dx && !dy) return res
+  const positions: LayoutResult['positions'] = {}
+  for (const [id, p] of Object.entries(res.positions)) positions[id] = { x: p.x + dx, y: p.y + dy }
+  const routes: LayoutResult['routes'] = {}
+  for (const [id, r] of Object.entries(res.routes)) {
+    routes[id] = {
+      points: r.points.map((pt) => ({ x: pt.x + dx, y: pt.y + dy })),
+      label: r.label ? { ...r.label, x: r.label.x + dx, y: r.label.y + dy } : undefined,
+    }
+  }
+  return { ...res, positions, routes }
+}
+
 export function GraphCanvas() {
   const index = useGraph((s) => s.index)
   const path = useGraph((s) => s.path)
@@ -69,19 +85,66 @@ export function GraphCanvas() {
   const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState<Edge>([])
   const [layout, setLayout] = useState<{ sig: string; res: LayoutResult }>({
     sig: '',
-    res: { positions: {}, routes: {}, handles: {}, edgeHandles: {} },
+    res: { positions: {}, routes: {}, handles: {}, edgeHandles: {}, orientation: 'H' },
   })
   const tooltip = useGraph((s) => s.tooltip)
   // Tracks the last framed "view" — parent + pinned set — so the camera
   // refits on drill but not on unrelated re-renders.
   const prevView = useRef<string | undefined>(undefined)
   const containerRef = useRef<HTMLDivElement>(null)
+  // Anchors the layout on a stable node (the hub) so that pinning a new node
+  // reflows around it WITHOUT sliding the existing cards under the (now fixed)
+  // camera. Keyed by view; the first layout for a view sets the anchor.
+  const anchorRef = useRef<{ key: string; nodeId: string; pos: { x: number; y: number } } | null>(null)
 
   // Default level nodes (the sibling group at this level).
   const baseChildIds = useMemo(
     () => new Set(index.childrenOf(parentId).map((n) => n.id)),
     [index, parentId],
   )
+
+  // Hub/fan detection — deliberately FIRST, and computed on the level's OWN
+  // children (never the pinned extras), so pinning a node can NEVER collapse the
+  // grid. A "fan" is one node (a base class, or a module everyone imports) that
+  // nearly every sibling touches, with the siblings otherwise independent of
+  // each other (a skewed column when laid out normally). We reshape it: 'grid'
+  // (siblings in a compact grid, hub off to the side) is the default; the dev
+  // switch (window.__hubLayout) can force 'off'/'down'. Because this runs before
+  // `cv`, a fan view also SUPPRESSES the class-container treatment — so pinning a
+  // class shows it as a plain card and the grid stays put.
+  const hubPlan = useMemo<{ mode: 'none' | 'grid' | 'down'; hubId: string | null }>(() => {
+    const raw = (typeof window !== 'undefined' && (window as unknown as { __hubLayout?: string }).__hubLayout) || 'grid'
+    const none = { mode: 'none' as const, hubId: null }
+    if (raw !== 'grid' && raw !== 'down') return none
+    const ids = baseChildIds
+    if (ids.size < 4) return none
+    const baseEdges = index.projectEdges(ids)
+    // Count DISTINCT neighbours, not edges — package views carry several
+    // rolled-up edges per pair (calls + imports + instantiates) which would
+    // inflate a plain degree count. A real hub is touched by nearly every sibling.
+    const nbr = new Map<string, Set<string>>()
+    const isHubEdge = (e: { source: string; target: string }, h: string) => e.source === h || e.target === h
+    for (const e of baseEdges) {
+      if (!ids.has(e.source) || !ids.has(e.target) || e.source === e.target) continue
+      ;(nbr.get(e.source) ?? nbr.set(e.source, new Set()).get(e.source)!).add(e.target)
+      ;(nbr.get(e.target) ?? nbr.set(e.target, new Set()).get(e.target)!).add(e.source)
+    }
+    let hubId: string | null = null
+    let best = 0
+    for (const [id, s] of nbr) if (s.size > best) ((best = s.size), (hubId = id))
+    if (!hubId) return none
+    const isHub = best >= (ids.size - 1) * 0.8 // nearly every sibling touches it
+    // Siblings must be an independent FAN, not an interconnected DAG — count
+    // edges that don't touch the hub. exceptions (inheritance) has none; core
+    // (modules that call each other) has many, so it keeps its normal flow.
+    let interSpoke = 0
+    for (const e of baseEdges) {
+      if (ids.has(e.source) && ids.has(e.target) && e.source !== e.target && !isHubEdge(e, hubId)) interSpoke++
+    }
+    const isFan = interSpoke <= Math.max(1, (ids.size - 1) * 0.15)
+    return isHub && isFan ? { mode: raw, hubId } : none
+  }, [index, baseChildIds])
+  const viewDirection: 'RIGHT' | 'DOWN' = hubPlan.mode === 'down' ? 'DOWN' : 'RIGHT'
 
   // Visible nodes = the level's siblings + pinned extras. In focus mode the
   // siblings are filtered to the flow corridor, and the extras are the frozen
@@ -106,9 +169,43 @@ export function GraphCanvas() {
   // depths — so pinned nodes and focus mode share the exact same behavior.
   const viewEdges = useMemo(() => index.projectEdges(visibleIds), [index, visibleIds])
 
-  // Container flow view: null on classless views — every branch below then
-  // runs the classic path unchanged.
-  const cv = useMemo(() => deriveContainerView(index, viewNodes, pinnedIds), [index, viewNodes, pinnedIds])
+  // Container flow view: null on classless views (every branch below then runs
+  // the classic path unchanged) AND null in a fan-grid view — otherwise pinning
+  // a class whose methods reach the siblings would flip it to a container and
+  // collapse the grid. In a fan view, a pinned class is just a card.
+  const cv = useMemo(
+    () => (hubPlan.mode !== 'none' ? null : deriveContainerView(index, viewNodes, pinnedIds)),
+    [index, viewNodes, pinnedIds, hubPlan],
+  )
+
+  // Grid reflow (grid mode): the siblings alone would stack into one tall thin
+  // column. We force them into a near-square grid by adding INVISIBLE "layering"
+  // edges — chaining each grid row left→right pins its members into successive
+  // ELK layers (= columns). ELK then does the real work: it routes the sibling→
+  // base edges through the gaps and places their labels without overlap, so the
+  // labels are kept, not hidden. The chains are never rendered (they aren't in
+  // viewEdges); they only shape the layout. Columns ≈ √n keeps it square-ish.
+  const gridChains = useMemo(() => {
+    if (hubPlan.mode !== 'grid' || !hubPlan.hubId) return []
+    // Grid the level's OWN children only — pinned extras sit outside the grid.
+    const spokeIds = index
+      .childrenOf(parentId)
+      .filter((n) => n.id !== hubPlan.hubId)
+      .map((n) => n.id)
+    const n = spokeIds.length
+    if (n < 3) return [] // 2 siblings aren't a skewed column worth reflowing
+    const cols = Math.max(1, Math.ceil(Math.sqrt(n)))
+    const rows = Math.ceil(n / cols)
+    const chains: { id: string; source: string; target: string; priority: number }[] = []
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols - 1; c++) {
+        const a = spokeIds[r * cols + c]
+        const b = spokeIds[r * cols + c + 1]
+        if (a && b) chains.push({ id: `__gridchain_${r}_${c}`, source: a, target: b, priority: 10 })
+      }
+    }
+    return chains
+  }, [hubPlan, index, parentId])
 
   // Connectors: link pinned nodes to their nearest visible ancestor via the
   // containment hierarchy (direct edge, or an "extend" node hiding the gap).
@@ -131,6 +228,7 @@ export function GraphCanvas() {
   // caller (grouped to class/module, ancestor rows folded into deeper ones),
   // and the drill parent's own re-exports are containment, not calls.
   const callSites = useMemo(() => {
+    if (hubPlan.mode !== 'none') return [] // hub views move call sites to the sidebar
     const parentAnc = new Set<string>()
     if (parentId) {
       parentAnc.add(parentId)
@@ -201,7 +299,7 @@ export function GraphCanvas() {
       if (entries.length > 0) boxes.push({ id: `cs_${n.id}`, forId: n.id, entries })
     }
     return boxes
-  }, [viewNodes, visibleIds, index, cv, parentId])
+  }, [viewNodes, visibleIds, index, cv, parentId, hubPlan])
 
   const boxFor = useMemo(() => new Map(callSites.map((b) => [b.forId, b])), [callSites])
 
@@ -247,8 +345,9 @@ export function GraphCanvas() {
     return [
       ...graphEdges,
       ...connectors.edges.map((e) => ({ id: e.id, source: e.source, target: e.target, label: e.label })),
+      ...gridChains, // invisible layering edges → force the grid (never rendered)
     ]
-  }, [viewEdges, connectors, cv])
+  }, [viewEdges, connectors, cv, gridChains])
 
   // Identity of the CURRENT view's layout input. Downstream effects must only
   // consume a layout whose signature matches — a subset check is not enough:
@@ -257,24 +356,41 @@ export function GraphCanvas() {
   // then never reframe the real re-layout.
   const layoutSig = useMemo(
     () =>
+      `${hubPlan.mode}:${hubPlan.hubId ?? ''}::` +
       layoutNodes.map((n) => n.id).join('|') +
       (cv ? '||' + cv.containers.map((c) => `${c.id}@${c.height}:${c.rows.map((r) => r.id).join(',')}`).join('|') : ''),
-    [layoutNodes, cv],
+    [layoutNodes, cv, hubPlan],
   )
 
   // Recompute the layout whenever the elements change.
   useEffect(() => {
     let cancelled = false
-    setLayout({ sig: '', res: { positions: {}, routes: {}, handles: {}, edgeHandles: {} } }) // "laying out" — consumers wait
-    layoutElements(layoutNodes, layoutEdges)
+    setLayout({ sig: '', res: { positions: {}, routes: {}, handles: {}, edgeHandles: {}, orientation: 'H' } }) // "laying out" — consumers wait
+    layoutElements(layoutNodes, layoutEdges, { direction: viewDirection })
       .then((res) => {
-        if (!cancelled) setLayout({ sig: layoutSig, res })
+        if (cancelled) return
+        // Keep the anchor node (the hub, else the first base child) pinned to
+        // where it first landed for this view, so adding/removing a pin shifts
+        // only the new node into the free margin — the rest stays put.
+        const anchorId = hubPlan.hubId ?? index.childrenOf(parentId)[0]?.id
+        const key = `${datasetKey}::${parentId}::${hubPlan.mode}`
+        let out = res
+        const cur = anchorId ? res.positions[anchorId] : undefined
+        if (anchorId && cur) {
+          const a = anchorRef.current
+          if (a && a.key === key && a.nodeId === anchorId) {
+            out = translateLayout(res, a.pos.x - cur.x, a.pos.y - cur.y)
+          } else {
+            anchorRef.current = { key, nodeId: anchorId, pos: { x: cur.x, y: cur.y } }
+          }
+        }
+        setLayout({ sig: layoutSig, res: out })
       })
       .catch((err) => {
         // ELK should never throw for these small graphs, but never wedge the UI.
         console.error('Graph layout failed:', err)
         if (!cancelled) {
-          const fallback: LayoutResult = { positions: {}, routes: {}, handles: {}, edgeHandles: {} }
+          const fallback: LayoutResult = { positions: {}, routes: {}, handles: {}, edgeHandles: {}, orientation: 'H' }
           layoutNodes.forEach((n, i) => {
             fallback.positions[n.id] = { x: (i % 4) * 360, y: Math.floor(i / 4) * 200 }
           })
@@ -284,7 +400,7 @@ export function GraphCanvas() {
     return () => {
       cancelled = true
     }
-  }, [layoutNodes, layoutEdges, layoutSig])
+  }, [layoutNodes, layoutEdges, layoutSig, hubPlan, index, parentId, datasetKey])
 
   // Build React Flow nodes/edges once positions are ready. Manual drag overrides
   // are read imperatively so dragging never triggers a rebuild.
@@ -307,6 +423,7 @@ export function GraphCanvas() {
           drillable: index.hasChildren(n),
           pinned: !baseChildIds.has(n.id),
           handles: layout.res.handles[n.id],
+          orient: layout.res.orientation,
         } satisfies CardData,
         className: 'animate-[node-in_320ms_ease]',
       }))
@@ -484,7 +601,7 @@ export function GraphCanvas() {
       markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: '#7a7afc' },
     }))
     setRfEdges([...callEdges, ...internalEdges, ...connectorEdges])
-  }, [viewNodes, viewEdges, connectors, callSites, layout, index, baseChildIds, cv, setRfNodes, setRfEdges])
+  }, [viewNodes, viewEdges, connectors, callSites, layout, index, baseChildIds, cv, hubPlan, setRfNodes, setRfEdges])
 
   // Camera: keyed off the *committed* React Flow nodes (not raw layout), so
   // fitView/setCenter always run after the new level is in the RF store.
@@ -503,7 +620,11 @@ export function GraphCanvas() {
     ])
     if (rfNodes.length !== expected.size || !rfNodes.every((n) => expected.has(n.id))) return
 
-    const viewKey = `${datasetKey}::${parentId}::${pinnedIds.join(',')}::${focus ? focus.anchors.join('>') : ''}`
+    // Pinned ids are deliberately NOT part of the view key: pinning or unpinning
+    // a node must never move the camera — the user is adding context to what they
+    // are already looking at, and a reframe just forces them to reorient. Only a
+    // drill (parentId), dataset swap, or focus change reframes.
+    const viewKey = `${datasetKey}::${parentId}::${focus ? focus.anchors.join('>') : ''}`
     const viewChanged = prevView.current !== viewKey
 
     if (focusId) {
@@ -550,13 +671,13 @@ export function GraphCanvas() {
             // node-only fitView clips labels that stick past the outer cards.
             // Inset for the floating overlays so no card hides behind them:
             // zoom controls (right edge), minimap (bottom-left) when open.
-            const insetR = 64
-            const insetB = useGraph.getState().minimapOpen ? 206 : 0
+            const insetR = 56
+            const insetB = useGraph.getState().minimapOpen ? 120 : 0
             const usableW = Math.max(100, el.clientWidth - insetR)
             const usableH = Math.max(100, el.clientHeight - insetB)
             const zoom = Math.max(
               0.2,
-              Math.min(FIT_MAX_ZOOM, (usableW * 0.94) / bounds.width, (usableH * 0.94) / bounds.height),
+              Math.min(FIT_MAX_ZOOM, (usableW * 0.98) / bounds.width, (usableH * 0.98) / bounds.height),
             )
             // Place the drawing's center at the USABLE area's center: setCenter
             // targets the container center, so shift by half the insets.

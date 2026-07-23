@@ -17,12 +17,17 @@ export interface LayoutResult {
   /** Full drawing extent from ELK — includes edge routes and label boxes,
    * which can stick out past the node bounding box. Frame THIS, not the nodes. */
   bounds?: { width: number; height: number }
-  /** Per-node handle y-offsets (px from node top): one east handle per
-   * outgoing edge, one west handle per incoming edge, fanned around the
-   * card's vertical center so edges never share an exit/entry segment. */
+  /** Per-node handle offsets (px from node top-left). In the default
+   * horizontal flow these are y-offsets on the east (out) / west (in) sides;
+   * in a DOWN flow they are x-offsets on the south (out) / north (in) sides.
+   * Fanned so edges never share an exit/entry segment. */
   handles: Record<string, { in: number[]; out: number[] }>
   /** Which handle index each edge uses at its source (out) / target (in). */
   edgeHandles: Record<string, { source: number; target: number }>
+  /** Edge-attachment axis: 'H' = east/west ports (left→right flow, the
+   * default), 'V' = south/north ports (top→bottom flow, hub/class-diagram
+   * views). The card renderer places its handles to match. */
+  orientation: 'H' | 'V'
 }
 
 // ── Edge label measurement ──────────────────────────────────────────────────
@@ -126,9 +131,9 @@ const READING_OPTS = {
   'elk.algorithm': 'layered',
   'elk.direction': 'RIGHT', // left-to-right flow IS the reading direction
   'elk.edgeRouting': 'ORTHOGONAL',
-  'elk.spacing.edgeLabel': '12',
-  'elk.layered.spacing.nodeNodeBetweenLayers': '110',
-  'elk.spacing.nodeNode': '64',
+  'elk.spacing.edgeLabel': '10',
+  'elk.layered.spacing.nodeNodeBetweenLayers': '78',
+  'elk.spacing.nodeNode': '46',
   'elk.spacing.edgeNode': '36',
   'elk.spacing.edgeEdge': '18',
   'elk.layered.spacing.edgeNodeBetweenLayers': '32',
@@ -210,6 +215,10 @@ export interface LayoutEdge {
    * band. Absent on classic views — the fanned default applies. */
   sourceY?: number
   targetY?: number
+  /** ELK straightness priority — a high value asks ELK to keep this edge
+   * straight (aligned endpoints). Used by grid-layering chains so the grid
+   * rows line up instead of cascading. */
+  priority?: number
 }
 
 /**
@@ -227,8 +236,21 @@ function fanOffsets(k: number, cardHeight: number): number[] {
   return Array.from({ length: k }, (_, i) => cardHeight / 2 + (i - (k - 1) / 2) * gap)
 }
 
-export async function layoutElements(nodes: LayoutNode[], edges: LayoutEdge[]): Promise<LayoutResult> {
-  if (nodes.length === 0) return { positions: {}, routes: {}, handles: {}, edgeHandles: {} }
+export interface LayoutOptions {
+  /** 'RIGHT' (default) lays out left→right with east/west ports; 'DOWN' lays
+   * out top→bottom with south/north ports — used for hub / class-diagram
+   * views where a fan-in of siblings reads better stacked horizontally. */
+  direction?: 'RIGHT' | 'DOWN'
+}
+
+export async function layoutElements(
+  nodes: LayoutNode[],
+  edges: LayoutEdge[],
+  opts: LayoutOptions = {},
+): Promise<LayoutResult> {
+  const vertical = opts.direction === 'DOWN'
+  const orientation: 'H' | 'V' = vertical ? 'V' : 'H'
+  if (nodes.length === 0) return { positions: {}, routes: {}, handles: {}, edgeHandles: {}, orientation }
   await ensureFontsLoaded()
   const ids = new Set(nodes.map((n) => n.id))
   const valid = edges.filter((e) => ids.has(e.source) && ids.has(e.target))
@@ -248,11 +270,14 @@ export async function layoutElements(nodes: LayoutNode[], edges: LayoutEdge[]): 
     inIdx[e.id] = inCount.get(e.target) ?? 0
     inCount.set(e.target, inIdx[e.id] + 1)
   }
+  // Fan around the card's width (DOWN: south/north ports) or height (RIGHT:
+  // east/west ports) so parallel edges never share an exit/entry segment.
   const handles: Record<string, { in: number[]; out: number[] }> = {}
   for (const n of nodes) {
+    const extent = vertical ? n.width : n.height
     handles[n.id] = {
-      out: fanOffsets(outCount.get(n.id) ?? 0, n.height),
-      in: fanOffsets(inCount.get(n.id) ?? 0, n.height),
+      out: fanOffsets(outCount.get(n.id) ?? 0, extent),
+      in: fanOffsets(inCount.get(n.id) ?? 0, extent),
     }
   }
   const edgeHandles: Record<string, { source: number; target: number }> = {}
@@ -260,28 +285,49 @@ export async function layoutElements(nodes: LayoutNode[], edges: LayoutEdge[]): 
 
   // Per-edge port overrides (container flow view): replace the fanned default
   // at this edge's slot so ELK ports and RF handles agree by construction.
-  for (const e of valid) {
-    if (e.sourceY != null) handles[e.source].out[outIdx[e.id]] = e.sourceY
-    if (e.targetY != null) handles[e.target].in[inIdx[e.id]] = e.targetY
+  // Only the horizontal flow uses these (the container view is never DOWN).
+  if (!vertical) {
+    for (const e of valid) {
+      if (e.sourceY != null) handles[e.source].out[outIdx[e.id]] = e.sourceY
+      if (e.targetY != null) handles[e.target].in[inIdx[e.id]] = e.targetY
+    }
   }
 
   const buildGraph = (layoutOptions: Record<string, string>) => ({
     id: 'root',
-    layoutOptions: { ...layoutOptions, 'elk.aspectRatio': aspect.toFixed(2) },
-    children: nodes.map((n) => ({
-      id: n.id,
-      width: n.width,
-      height: n.height + (n.boxHeight ? CALLSITES_GAP + n.boxHeight : 0),
-      layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
-      ports: [
-        ...handles[n.id].in.map((y, i) => ({ id: `${n.id}__i${i}`, x: 0, y })),
-        ...handles[n.id].out.map((y, i) => ({ id: `${n.id}__o${i}`, x: n.width, y })),
-      ],
-    })),
+    layoutOptions: {
+      ...layoutOptions,
+      'elk.aspectRatio': aspect.toFixed(2),
+      ...(vertical ? { 'elk.direction': 'DOWN' } : {}),
+    },
+    children: nodes.map((n) => {
+      const nodeH = n.height + (n.boxHeight ? CALLSITES_GAP + n.boxHeight : 0)
+      // DOWN: incoming edges enter the north edge (y=0), outgoing leave the
+      // south edge (y=nodeH); the fanned offset is an x across the card width.
+      // RIGHT: incoming on the west edge (x=0), outgoing on the east (x=width);
+      // the fanned offset is a y down the card height.
+      const ports = vertical
+        ? [
+            ...handles[n.id].in.map((x, i) => ({ id: `${n.id}__i${i}`, x, y: 0 })),
+            ...handles[n.id].out.map((x, i) => ({ id: `${n.id}__o${i}`, x, y: nodeH })),
+          ]
+        : [
+            ...handles[n.id].in.map((y, i) => ({ id: `${n.id}__i${i}`, x: 0, y })),
+            ...handles[n.id].out.map((y, i) => ({ id: `${n.id}__o${i}`, x: n.width, y })),
+          ]
+      return {
+        id: n.id,
+        width: n.width,
+        height: nodeH,
+        layoutOptions: { 'elk.portConstraints': 'FIXED_POS' },
+        ports,
+      }
+    }),
     edges: valid.map((e) => ({
       id: e.id,
       sources: [`${e.source}__o${outIdx[e.id]}`],
       targets: [`${e.target}__i${inIdx[e.id]}`],
+      ...(e.priority ? { layoutOptions: { 'elk.layered.priority.straightness': String(e.priority) } } : {}),
       // Inline labels sit ON the wire, so ELK reserves real space for them in
       // the layer gaps — labels can no longer land on top of cards. The option
       // only takes effect on the label itself, not inherited from the root.
@@ -330,5 +376,6 @@ export async function layoutElements(nodes: LayoutNode[], edges: LayoutEdge[]): 
     bounds: res.width && res.height ? { width: res.width, height: res.height } : undefined,
     handles,
     edgeHandles,
+    orientation,
   }
 }
