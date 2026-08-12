@@ -1,5 +1,5 @@
 import { useReactFlow } from '@xyflow/react'
-import { Plus, Minus, Maximize2, CornerLeftUp } from 'lucide-react'
+import { Plus, Minus, Maximize2, CornerLeftUp, RotateCcw } from 'lucide-react'
 import { useGraph } from '@/lib/store'
 import { FIT_PADDING } from '@/lib/constants'
 import { camDur } from '@/lib/motion'
@@ -25,6 +25,10 @@ export function ZoomControls() {
       <div className="h-px bg-hairline" />
       <ZBtn onClick={() => fitView({ duration: camDur(320), padding: FIT_PADDING })} label="Fit graph to screen">
         <Maximize2 size={14} />
+      </ZBtn>
+      <div className="h-px bg-hairline" />
+      <ZBtn onClick={() => useGraph.getState().requestReframe()} label="Reset view (tidy layout + reframe)">
+        <RotateCcw size={14} />
       </ZBtn>
       <div className="h-px bg-hairline" />
       <ZBtn onClick={() => zoomOut({ duration: camDur(180) })} label="Zoom out">

@@ -197,6 +197,10 @@ function LabeledEdgeImpl({
       s.hoveredEdgeId == null,
   )
 
+  // Declutter mode: labels stay hidden until an endpoint node is hovered.
+  // Once revealed, mousing onto the pill keeps it alive via hoveredEdgeId.
+  const labelsOnHover = useGraph((s) => s.settings.edgeLabelsOnHover)
+
   const inferred = d.confidence === 'INFERRED'
   const containment = d.containment === true
 
@@ -272,7 +276,7 @@ function LabeledEdgeImpl({
               }
         }
       />
-      {d.label && (
+      {d.label && (!labelsOnHover || active) && (
         <EdgeLabelRenderer>
           <div
             // w-max: an absolutely-positioned box near the container's right

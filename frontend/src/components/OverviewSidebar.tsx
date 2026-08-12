@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronRight, Boxes, FileCode2, FunctionSquare, Package, Pin } from 'lucide-react'
 import { useGraph } from '@/lib/store'
+import { useAssistant } from '@/assist/store'
 import { withAlpha } from '@/lib/palette'
 import { CallSitesPanel } from './CallSitesPanel'
+import { FlowsTab } from '@/components/assist/FlowsTab'
 import type { GraphNode } from '@/types/graph'
 
 /**
@@ -17,6 +19,8 @@ export function OverviewSidebar() {
   const currentParentId = path.length ? path[path.length - 1] : null
 
   const addedCount = useGraph((s) => s.addedIds.length)
+  const railTab = useAssistant((s) => s.railTab)
+  const flowCount = useAssistant((s) => s.flows.length)
   const roots = useMemo(() => index.childrenOf(null), [index])
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
 
@@ -43,44 +47,76 @@ export function OverviewSidebar() {
       aria-hidden={!open}
     >
       <div className="flex h-full w-[274px] flex-col">
+        {/* Header: Structure / Flows tab switch */}
         <div className="flex h-11 shrink-0 items-center gap-2 border-b border-hairline px-4">
           <Boxes size={14} className="text-edge-active" />
-          <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">
-            Overview
-          </span>
-        </div>
-
-        <div className="flex-1 overflow-y-auto py-2">
-          {/* System root */}
           <button
-            onClick={() => useGraph.getState().goToCrumb(-1)}
-            className={`flex w-full items-center gap-1.5 px-3 py-1.5 text-left text-[12.5px] transition-colors ${
-              currentParentId === null
-                ? 'font-medium text-ink'
-                : 'text-ink-muted hover:text-ink'
+            onClick={() => useAssistant.getState().setRailTab('structure')}
+            className={`flex h-full items-center border-b-2 px-1 text-[11px] font-semibold uppercase tracking-[0.14em] outline-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-edge-active ${
+              railTab === 'structure'
+                ? 'border-edge-active text-ink'
+                : 'border-transparent text-ink-muted hover:text-ink'
             }`}
-            style={currentParentId === null ? { background: 'rgba(122,122,252,0.10)' } : undefined}
           >
-            <Boxes size={13} className="shrink-0 text-edge-active" />
-            System
+            Structure
           </button>
-
-          {roots.map((n) => (
-            <TreeRow
-              key={n.id}
-              node={n}
-              depth={1}
-              expanded={expanded}
-              toggle={toggle}
-              currentParentId={currentParentId}
-              path={path}
-            />
-          ))}
+          <button
+            onClick={() => useAssistant.getState().setRailTab('flows')}
+            className={`flex h-full items-center gap-1.5 border-b-2 px-1 text-[11px] font-semibold uppercase tracking-[0.14em] outline-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-edge-active ${
+              railTab === 'flows'
+                ? 'border-edge-active text-ink'
+                : 'border-transparent text-ink-muted hover:text-ink'
+            }`}
+          >
+            Flows
+            {flowCount > 0 && (
+              <span className="rounded-full bg-edge-active/15 px-1.5 text-[9px] text-edge-active">
+                {flowCount}
+              </span>
+            )}
+          </button>
         </div>
 
-        <CallSitesPanel />
+        {railTab === 'flows' ? (
+          <div className="flex-1 overflow-y-auto">
+            <FlowsTab />
+          </div>
+        ) : (
+          <>
+            <div className="flex-1 overflow-y-auto py-2">
+              {/* System root */}
+              <button
+                onClick={() => useGraph.getState().goToCrumb(-1)}
+                className={`flex w-full items-center gap-1.5 px-3 py-1.5 text-left text-[12.5px] transition-colors ${
+                  currentParentId === null
+                    ? 'font-medium text-ink'
+                    : 'text-ink-muted hover:text-ink'
+                }`}
+                style={currentParentId === null ? { background: 'rgba(122,122,252,0.10)' } : undefined}
+              >
+                <Boxes size={13} className="shrink-0 text-edge-active" />
+                System
+              </button>
 
-        {/* Footer: Ctrl-click hint + clear pinned */}
+              {roots.map((n) => (
+                <TreeRow
+                  key={n.id}
+                  node={n}
+                  depth={1}
+                  expanded={expanded}
+                  toggle={toggle}
+                  currentParentId={currentParentId}
+                  path={path}
+                />
+              ))}
+            </div>
+
+            <CallSitesPanel />
+          </>
+        )}
+
+        {/* Footer: interaction hint + clear pinned — pins are global view state,
+            so the footer stays visible on both tabs */}
         <div className="shrink-0 border-t border-hairline px-4 py-2.5">
           {addedCount > 0 ? (
             <button
@@ -92,6 +128,11 @@ export function OverviewSidebar() {
               </span>
               <span className="text-edge-active">clear</span>
             </button>
+          ) : railTab === 'flows' ? (
+            <p className="text-[10.5px] leading-relaxed text-ink-faint">
+              <span className="text-ink-muted">Click</span> a step to pin ·{' '}
+              <span className="text-ink-muted">double-click</span> to open
+            </p>
           ) : (
             <p className="text-[10.5px] leading-relaxed text-ink-faint">
               <span className="text-ink-muted">Double-click</span> to open ·{' '}

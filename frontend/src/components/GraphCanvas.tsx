@@ -69,6 +69,8 @@ export function GraphCanvas() {
   const path = useGraph((s) => s.path)
   const focusId = useGraph((s) => s.focusId)
   const addedIds = useGraph((s) => s.addedIds)
+  const hiddenIds = useGraph((s) => s.hiddenIds)
+  const reframeTick = useGraph((s) => s.reframeTick)
   const focus = useGraph((s) => s.focus)
   const datasetKey = useGraph((s) => s.datasetKey)
   const parentId = path.length ? path[path.length - 1] : null
@@ -80,6 +82,11 @@ export function GraphCanvas() {
   )
 
   const { fitView, setCenter } = useReactFlow()
+
+  // Hover-only labels also change the LAYOUT: without visible pills, ELK must
+  // not reserve label boxes — otherwise the cards float in the empty space the
+  // hidden labels left behind, and the fitted zoom is needlessly far out.
+  const labelsOnHover = useGraph((s) => s.settings.edgeLabelsOnHover)
 
   const [rfNodes, setRfNodes, onNodesChange] = useNodesState<Node>([])
   const [rfEdges, setRfEdges, onEdgesChange] = useEdgesState<Edge>([])
@@ -99,8 +106,8 @@ export function GraphCanvas() {
 
   // Default level nodes (the sibling group at this level).
   const baseChildIds = useMemo(
-    () => new Set(index.childrenOf(parentId).map((n) => n.id)),
-    [index, parentId],
+    () => new Set(index.childrenOf(parentId).filter((n) => !hiddenIds.includes(n.id)).map((n) => n.id)),
+    [index, parentId, hiddenIds],
   )
 
   // Hub/fan detection — deliberately FIRST, and computed on the level's OWN
@@ -153,14 +160,19 @@ export function GraphCanvas() {
     let base = index.childrenOf(parentId)
     if (focus) base = base.filter((n) => inFlow(index, focus, n.id))
     const extraIds = flowExtras(index, parentId, pinnedIds)
-    if (extraIds.length === 0) return base
-    const seen = new Set(base.map((n) => n.id))
-    const extra = extraIds
-      .filter((id) => !seen.has(id))
-      .map((id) => index.node(id))
-      .filter((n): n is GraphNode => Boolean(n))
-    return [...base, ...extra]
-  }, [index, parentId, pinnedIds, focus])
+    let all = base
+    if (extraIds.length > 0) {
+      const seen = new Set(base.map((n) => n.id))
+      const extra = extraIds
+        .filter((id) => !seen.has(id))
+        .map((id) => index.node(id))
+        .filter((n): n is GraphNode => Boolean(n))
+      all = [...base, ...extra]
+    }
+    // Right-click-removed nodes vanish from every level; their edges follow
+    // for free since viewEdges projects onto the remaining visible set.
+    return hiddenIds.length ? all.filter((n) => !hiddenIds.includes(n.id)) : all
+  }, [index, parentId, pinnedIds, focus, hiddenIds])
 
   const visibleIds = useMemo(() => new Set(viewNodes.map((n) => n.id)), [viewNodes])
 
@@ -190,7 +202,7 @@ export function GraphCanvas() {
     // Grid the level's OWN children only — pinned extras sit outside the grid.
     const spokeIds = index
       .childrenOf(parentId)
-      .filter((n) => n.id !== hubPlan.hubId)
+      .filter((n) => n.id !== hubPlan.hubId && !hiddenIds.includes(n.id))
       .map((n) => n.id)
     const n = spokeIds.length
     if (n < 3) return [] // 2 siblings aren't a skewed column worth reflowing
@@ -205,7 +217,7 @@ export function GraphCanvas() {
       }
     }
     return chains
-  }, [hubPlan, index, parentId])
+  }, [hubPlan, index, parentId, hiddenIds])
 
   // Connectors: link pinned nodes to their nearest visible ancestor via the
   // containment hierarchy (direct edge, or an "extend" node hiding the gap).
@@ -342,12 +354,14 @@ export function GraphCanvas() {
           targetY: s.targetY,
         }))
       : viewEdges.map((e) => ({ id: e.id, source: e.source, target: e.target, label: e.label }))
-    return [
+    const all = [
       ...graphEdges,
       ...connectors.edges.map((e) => ({ id: e.id, source: e.source, target: e.target, label: e.label })),
       ...gridChains, // invisible layering edges → force the grid (never rendered)
     ]
-  }, [viewEdges, connectors, cv, gridChains])
+    // Hover-only mode: no label boxes in the layout, so the graph packs tight.
+    return labelsOnHover ? all.map((e) => ({ ...e, label: undefined })) : all
+  }, [viewEdges, connectors, cv, gridChains, labelsOnHover])
 
   // Identity of the CURRENT view's layout input. Downstream effects must only
   // consume a layout whose signature matches — a subset check is not enough:
@@ -356,24 +370,32 @@ export function GraphCanvas() {
   // then never reframe the real re-layout.
   const layoutSig = useMemo(
     () =>
-      `${hubPlan.mode}:${hubPlan.hubId ?? ''}::` +
+      // reframeTick: a reset-view press forces a FRESH layout (not the anchored
+      // translation), so the drawing re-lands at ELK's origin and the bounds
+      // the camera frames are the drawing's real extent.
+      `rf${reframeTick}:${labelsOnHover ? 'noL' : 'L'}:${hubPlan.mode}:${hubPlan.hubId ?? ''}::` +
       layoutNodes.map((n) => n.id).join('|') +
       (cv ? '||' + cv.containers.map((c) => `${c.id}@${c.height}:${c.rows.map((r) => r.id).join(',')}`).join('|') : ''),
-    [layoutNodes, cv, hubPlan],
+    [layoutNodes, cv, hubPlan, labelsOnHover, reframeTick],
   )
 
   // Recompute the layout whenever the elements change.
   useEffect(() => {
     let cancelled = false
     setLayout({ sig: '', res: { positions: {}, routes: {}, handles: {}, edgeHandles: {}, orientation: 'H' } }) // "laying out" — consumers wait
-    layoutElements(layoutNodes, layoutEdges, { direction: viewDirection })
+    layoutElements(layoutNodes, layoutEdges, { direction: viewDirection, compact: labelsOnHover })
       .then((res) => {
         if (cancelled) return
         // Keep the anchor node (the hub, else the first base child) pinned to
         // where it first landed for this view, so adding/removing a pin shifts
         // only the new node into the free margin — the rest stays put.
         const anchorId = hubPlan.hubId ?? index.childrenOf(parentId)[0]?.id
-        const key = `${datasetKey}::${parentId}::${hubPlan.mode}`
+        // The label toggle is part of the key: switching modes produces a
+        // differently-shaped layout, and it should land fresh (and be framed
+        // fresh) rather than be translated back under the old anchor.
+        // reframeTick in the key: a reset drops the old anchor, so this fresh
+        // layout sets a new one instead of being translated back under it.
+        const key = `${datasetKey}::${parentId}::${hubPlan.mode}::${labelsOnHover ? 'noL' : 'L'}::rf${reframeTick}`
         let out = res
         const cur = anchorId ? res.positions[anchorId] : undefined
         if (anchorId && cur) {
@@ -400,7 +422,7 @@ export function GraphCanvas() {
     return () => {
       cancelled = true
     }
-  }, [layoutNodes, layoutEdges, layoutSig, hubPlan, index, parentId, datasetKey])
+  }, [layoutNodes, layoutEdges, layoutSig, hubPlan, index, parentId, datasetKey, labelsOnHover, reframeTick])
 
   // Build React Flow nodes/edges once positions are ready. Manual drag overrides
   // are read imperatively so dragging never triggers a rebuild.
@@ -601,7 +623,9 @@ export function GraphCanvas() {
       markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: '#7a7afc' },
     }))
     setRfEdges([...callEdges, ...internalEdges, ...connectorEdges])
-  }, [viewNodes, viewEdges, connectors, callSites, layout, index, baseChildIds, cv, hubPlan, setRfNodes, setRfEdges])
+    // reframeTick: a reset re-reads manualPositions (now cleared) so dragged
+    // cards snap back to their layout spots before the camera re-frames.
+  }, [viewNodes, viewEdges, connectors, callSites, layout, index, baseChildIds, cv, hubPlan, reframeTick, setRfNodes, setRfEdges])
 
   // Camera: keyed off the *committed* React Flow nodes (not raw layout), so
   // fitView/setCenter always run after the new level is in the RF store.
@@ -624,7 +648,10 @@ export function GraphCanvas() {
     // a node must never move the camera — the user is adding context to what they
     // are already looking at, and a reframe just forces them to reorient. Only a
     // drill (parentId), dataset swap, or focus change reframes.
-    const viewKey = `${datasetKey}::${parentId}::${focus ? focus.anchors.join('>') : ''}`
+    // The label toggle re-shapes the whole layout, so it re-frames like a
+    // drill does — that's the point: reclaim the empty label space on screen.
+    // reframeTick makes the reset-view button re-run this framing on demand.
+    const viewKey = `${datasetKey}::${parentId}::${focus ? focus.anchors.join('>') : ''}::${labelsOnHover ? 'noL' : 'L'}::rf${reframeTick}`
     const viewChanged = prevView.current !== viewKey
 
     if (focusId) {
@@ -692,7 +719,7 @@ export function GraphCanvas() {
       )
       return () => cancelAnimationFrame(raf)
     }
-  }, [rfNodes, viewNodes, connectors, callSites, parentId, focusId, pinnedIds, focus, datasetKey, index, layout, layoutSig, cv, fitView, setCenter])
+  }, [rfNodes, viewNodes, connectors, callSites, parentId, focusId, pinnedIds, focus, datasetKey, index, layout, layoutSig, cv, fitView, setCenter, labelsOnHover, reframeTick])
 
   // ── interactions ──
   const onNodeClick = useCallback<NodeMouseHandler>((_, node) => {
@@ -708,6 +735,15 @@ export function GraphCanvas() {
     if (node.type === 'extend') {
       useGraph.getState().revealNodes((node.data as ExtendData).hiddenIds)
     }
+  }, [])
+
+  // Right-click removes the node from the view (session-wide; the "restore"
+  // chip brings everything back). Methods absorbed into a class container are
+  // exempt — their rows are derived, so removing the container is the gesture.
+  const onNodeContextMenu = useCallback<NodeMouseHandler>((e, node) => {
+    if (node.type !== 'card' && node.type !== 'container') return
+    e.preventDefault()
+    useGraph.getState().hideNode(node.id)
   }, [])
 
   const onNodeMouseEnter = useCallback<NodeMouseHandler>((e, node) => {
@@ -756,6 +792,7 @@ export function GraphCanvas() {
         edgeTypes={edgeTypes}
         onNodeClick={onNodeClick}
         onNodeDoubleClick={onNodeDoubleClick}
+        onNodeContextMenu={onNodeContextMenu}
         onNodeMouseEnter={onNodeMouseEnter}
         onNodeMouseMove={onNodeMouseMove}
         onNodeMouseLeave={onNodeMouseLeave}
@@ -779,6 +816,16 @@ export function GraphCanvas() {
       >
         <Background variant={BackgroundVariant.Dots} gap={26} size={1} color="#1c1c2a" />
       </ReactFlow>
+
+      {hiddenIds.length > 0 && (
+        <button
+          onClick={() => useGraph.getState().unhideAll()}
+          title="Bring back nodes removed via right-click"
+          className="absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full border border-hairline bg-surface/90 px-3 py-1.5 text-[11px] font-medium text-ink-muted shadow-card backdrop-blur-md transition-colors hover:bg-white/5 hover:text-ink"
+        >
+          {hiddenIds.length} node{hiddenIds.length > 1 ? 's' : ''} removed · Restore
+        </button>
+      )}
 
       <ZoomControls />
       <SettingsMenu />

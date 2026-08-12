@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
-import { ChevronRight, Boxes, PanelLeft, Workflow, X } from 'lucide-react'
+import { ChevronRight, Boxes, PanelLeft, Sparkles, Workflow, X } from 'lucide-react'
 import { useGraph } from '@/lib/store'
+import { useAssistant } from '@/assist/store'
 import type { BreadcrumbCrumb } from '@/lib/store'
 import { DATASETS, type DatasetKey } from '@/data/datasets'
 import { Search } from './Search'
@@ -10,6 +11,7 @@ export function TopBar() {
   const datasetKey = useGraph((s) => s.datasetKey)
   const path = useGraph((s) => s.path)
   const focus = useGraph((s) => s.focus)
+  const assistOpen = useAssistant((s) => s.open)
   // Derive crumbs from the stable `path` ref — never call an array-returning
   // store method inside a selector (it allocates a new array → render loop).
   const crumbs = useMemo<BreadcrumbCrumb[]>(() => {
@@ -97,6 +99,20 @@ export function TopBar() {
           )
         })}
       </nav>
+
+      {/* AI assistant toggle */}
+      <button
+        onClick={() => useAssistant.getState().toggleOpen()}
+        aria-label="Toggle AI assistant"
+        title="Toggle AI assistant"
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md outline-none transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-edge-active ${
+          assistOpen
+            ? 'bg-edge-active/10 text-edge-active'
+            : 'text-ink-muted hover:bg-white/5 hover:text-ink'
+        }`}
+      >
+        <Sparkles size={16} />
+      </button>
 
       <Search />
     </header>

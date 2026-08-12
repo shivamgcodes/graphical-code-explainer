@@ -31,3 +31,4 @@ venv/
 # Vite
 frontend/.vite/
 *.tsbuildinfo
+.venv-trace/

@@ -34,13 +34,17 @@ interface GraphStore {
   minimapOpen: boolean
   /** Extra nodes pinned into the current view via Ctrl/Cmd-click (additive). */
   addedIds: string[]
+  /** Nodes removed from the view via right-click (session-wide, per dataset). */
+  hiddenIds: string[]
   /** Per-session manual drag overrides, keyed by node id. */
   manualPositions: Record<string, { x: number; y: number }>
+  /** Bumped by the reset-view button: the canvas re-frames on change. */
+  reframeTick: number
   /** Active "focus mode": a declared node chain and the corridor between them.
    * When set, non-flow nodes vanish and the captured pins persist across drill. */
   focus: FlowFocus | null
   /** User toggles from the bottom-right settings menu (survive dataset swaps). */
-  settings: { showCallerSites: boolean; showCalleeSites: boolean }
+  settings: { showCallerSites: boolean; showCalleeSites: boolean; edgeLabelsOnHover: boolean }
 
   // ── derived ──
   currentParentId: () => string | null
@@ -63,6 +67,10 @@ interface GraphStore {
   /** Toggle a node into/out of the current view without changing levels. */
   toggleAdded: (id: string) => void
   removeAdded: (id: string) => void
+  /** Right-click removal: hide a node (and its pin, if any) from every view. */
+  hideNode: (id: string) => void
+  /** Bring back all right-click-removed nodes. */
+  unhideAll: () => void
   /** Reveal hidden in-between nodes (from an "extend" node) into the view. */
   revealNodes: (ids: string[]) => void
   clearAdded: () => void
@@ -72,6 +80,8 @@ interface GraphStore {
   /** Leave focus mode; the current drill position is kept. */
   exitFlowFocus: () => void
   setManualPosition: (id: string, pos: { x: number; y: number }) => void
+  /** Drop manual drags and re-frame the current view (drill-style framing). */
+  requestReframe: () => void
   toggleOverview: () => void
   toggleMinimap: () => void
   setSetting: (key: keyof GraphStore['settings'], value: boolean) => void
@@ -94,9 +104,11 @@ export const useGraph = create<GraphStore>((set, get) => ({
   overviewOpen: true,
   minimapOpen: true,
   addedIds: [],
+  hiddenIds: [],
   manualPositions: {},
+  reframeTick: 0,
   focus: null,
-  settings: { showCallerSites: true, showCalleeSites: false },
+  settings: { showCallerSites: true, showCalleeSites: false, edgeLabelsOnHover: false },
 
   currentParentId: () => {
     const { path } = get()
@@ -114,18 +126,21 @@ export const useGraph = create<GraphStore>((set, get) => ({
   },
 
   visibleNodes: () => {
-    const { index, addedIds, focus } = get()
+    const { index, addedIds, focus, hiddenIds } = get()
     const parentId = get().currentParentId()
     let base = index.childrenOf(parentId)
     if (focus) base = base.filter((n) => inFlow(index, focus, n.id))
     const extraIds = flowExtras(index, parentId, focus ? [...focus.pins, ...addedIds] : addedIds)
-    if (extraIds.length === 0) return base
-    const seen = new Set(base.map((n) => n.id))
-    const extra = extraIds
-      .filter((id) => !seen.has(id))
-      .map((id) => index.node(id))
-      .filter((n): n is GraphNode => Boolean(n))
-    return [...base, ...extra]
+    let all = base
+    if (extraIds.length > 0) {
+      const seen = new Set(base.map((n) => n.id))
+      const extra = extraIds
+        .filter((id) => !seen.has(id))
+        .map((id) => index.node(id))
+        .filter((n): n is GraphNode => Boolean(n))
+      all = [...base, ...extra]
+    }
+    return hiddenIds.length ? all.filter((n) => !hiddenIds.includes(n.id)) : all
   },
 
   drillInto: (id) => {
@@ -157,14 +172,16 @@ export const useGraph = create<GraphStore>((set, get) => ({
     const node = index.node(id)
     if (!node) return
     const path = index.ancestry(id) // show the node among its siblings
-    set({
+    set((s) => ({
       path,
       focusId: id,
       selectedId: index.hasChildren(node) ? null : id,
       searchQuery: '',
       addedIds: [],
       focus: null, // a single-node jump leaves focus mode
-    })
+      // Jumping to a removed node brings it back — never center on nothing.
+      hiddenIds: s.hiddenIds.filter((x) => x !== id),
+    }))
   },
 
   navigateTo: (id) => {
@@ -191,6 +208,16 @@ export const useGraph = create<GraphStore>((set, get) => ({
     }),
 
   removeAdded: (id) => set((s) => ({ addedIds: s.addedIds.filter((x) => x !== id) })),
+
+  hideNode: (id) =>
+    set((s) => ({
+      hiddenIds: s.hiddenIds.includes(id) ? s.hiddenIds : [...s.hiddenIds, id],
+      addedIds: s.addedIds.filter((x) => x !== id), // a removed node loses its pin too
+      selectedId: s.selectedId === id ? null : s.selectedId,
+      hoveredId: s.hoveredId === id ? null : s.hoveredId,
+      tooltip: s.tooltip?.id === id ? null : s.tooltip,
+    })),
+  unhideAll: () => set({ hiddenIds: [] }),
   revealNodes: (ids) =>
     set((s) => {
       const next = [...s.addedIds]
@@ -241,6 +268,9 @@ export const useGraph = create<GraphStore>((set, get) => ({
   setManualPosition: (id, pos) =>
     set((s) => ({ manualPositions: { ...s.manualPositions, [id]: pos } })),
 
+  requestReframe: () =>
+    set((s) => ({ manualPositions: {}, reframeTick: s.reframeTick + 1 })),
+
   toggleOverview: () => set((s) => ({ overviewOpen: !s.overviewOpen })),
   toggleMinimap: () => set((s) => ({ minimapOpen: !s.minimapOpen })),
   setSetting: (key, value) => set((s) => ({ settings: { ...s.settings, [key]: value } })),
@@ -256,6 +286,7 @@ export const useGraph = create<GraphStore>((set, get) => ({
       focusId: null,
       tooltip: null,
       addedIds: [],
+      hiddenIds: [],
       manualPositions: {},
       searchQuery: '',
       focus: null,

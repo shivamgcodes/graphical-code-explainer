@@ -4,6 +4,7 @@ import { BottomBar } from './components/BottomBar'
 import { GraphCanvas } from './components/GraphCanvas'
 import { SidePanel } from './components/SidePanel'
 import { OverviewSidebar } from './components/OverviewSidebar'
+import { AssistantDock } from './components/assist/AssistantDock'
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
           <div className="relative min-w-0 flex-1">
             <GraphCanvas />
           </div>
+          <AssistantDock />
           <SidePanel />
         </div>
         <BottomBar />

@@ -1,0 +1,4 @@
+fastapi
+uvicorn
+anthropic
+claude-agent-sdk  # ASSIST_BACKEND=cli

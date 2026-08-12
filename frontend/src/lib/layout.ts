@@ -241,6 +241,21 @@ export interface LayoutOptions {
    * out top→bottom with south/north ports — used for hub / class-diagram
    * views where a fan-in of siblings reads better stacked horizontally. */
   direction?: 'RIGHT' | 'DOWN'
+  /** Tighter spacing for label-less layouts (hover-only edge labels): the
+   * default gaps assume inline label boxes ride the wires; without them the
+   * same spacing reads as dead air and pushes the fitted zoom out. */
+  compact?: boolean
+}
+
+/** Spacing overrides for compact (label-less) layouts. Wire-to-wire gaps stay
+ * ≥12px so parallel runs remain distinguishable. */
+const COMPACT_OPTS = {
+  'elk.layered.spacing.nodeNodeBetweenLayers': '48',
+  'elk.spacing.nodeNode': '36',
+  'elk.spacing.edgeNode': '24',
+  'elk.spacing.edgeEdge': '12',
+  'elk.layered.spacing.edgeNodeBetweenLayers': '20',
+  'elk.layered.spacing.edgeEdgeBetweenLayers': '12',
 }
 
 export async function layoutElements(
@@ -344,12 +359,13 @@ export async function layoutElements(
     })),
   })
 
-  let res = await elk.layout(buildGraph(READING_OPTS))
+  const baseOpts = opts.compact ? { ...READING_OPTS, ...COMPACT_OPTS } : READING_OPTS
+  let res = await elk.layout(buildGraph(baseOpts))
 
   // Pass 2: if the plain layout came out far wider than the screen shape
   // (a long call chain), re-run with wrapping so it folds into rows.
   if (res.width && res.height && res.width / Math.max(1, res.height) > aspect * WRAP_TRIGGER) {
-    res = await elk.layout(buildGraph({ ...READING_OPTS, ...WRAP_OPTS }))
+    res = await elk.layout(buildGraph({ ...baseOpts, ...WRAP_OPTS }))
   }
 
   const positions: Positions = {}

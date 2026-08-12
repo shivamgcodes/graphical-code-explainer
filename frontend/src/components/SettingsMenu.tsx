@@ -47,6 +47,15 @@ export function SettingsMenu() {
             checked={settings.showCalleeSites}
             onChange={(v) => useGraph.getState().setSetting('showCalleeSites', v)}
           />
+          <p className="px-2.5 pb-1 pt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+            Edge labels
+          </p>
+          <Toggle
+            label="Labels on hover only"
+            hint="declutter: show a label only while hovering a connected node"
+            checked={settings.edgeLabelsOnHover}
+            onChange={(v) => useGraph.getState().setSetting('edgeLabelsOnHover', v)}
+          />
         </div>
       )}
 

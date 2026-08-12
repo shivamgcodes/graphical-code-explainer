@@ -1,0 +1,48 @@
+{
+ "version": 1,
+ "repo": "toyrepo",
+ "name": "full-main",
+ "command": "python -m toyrepo.main",
+ "recordedAt": "2026-08-01T06:49:22.902707+00:00",
+ "roots": [
+  {
+   "nodeId": "report.builder.build_report",
+   "label": "build_report()",
+   "count": 1,
+   "children": [
+    {
+     "nodeId": "report.formatter.format_many",
+     "label": "format_many()",
+     "count": 1,
+     "children": [
+      {
+       "nodeId": "report.formatter.format_area",
+       "label": "format_area()",
+       "count": 2,
+       "children": [
+        {
+         "nodeId": "shapes.circle.Circle.area",
+         "label": "Circle.area()",
+         "count": 1,
+         "children": []
+        },
+        {
+         "nodeId": "shapes.square.Square.area",
+         "label": "Square.area()",
+         "count": 1,
+         "children": []
+        }
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "nodeId": "shapes.circle.Circle.area",
+   "label": "Circle.area()",
+   "count": 2,
+   "children": []
+  }
+ ]
+}
